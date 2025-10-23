@@ -21,7 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <string.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -63,7 +63,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
   if(huart->Instance ==huart2.Instance)
   {
 	  HAL_UART_Receive_IT(&huart2,&ch,1);
-	  HAL_UART_Transmit(&huart2,&ch,1,1000);
+	  HAL_UART_Transmit_IT(&huart2,&ch,1);
 
   }
 /* USER CODE END 0 */
@@ -98,7 +98,8 @@ int main(void)
   MX_GPIO_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-  HAL_UART_Transmit(&huart2,(uint8_t *)"Led control UART2\r\n",13,1000);
+  const char *banner = "Led control UART2\r\n";
+  HAL_UART_Transmit_IT(&huart2,(uint8_t *)banner,(uint16_t)strlen(banner));
   HAL_UART_Receive_IT(&huart2,&ch,1);
   /* USER CODE END 2 */
 
@@ -229,6 +230,13 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+void HAL_UART_TxCpltCallback(UART_HandleTypeDef *huart)
+{
+  if (huart->Instance == huart2.Instance)
+  {
+    HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);
+  }
+}
 
 /* USER CODE END 4 */
 
